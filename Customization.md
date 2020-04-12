@@ -14,5 +14,5 @@ Simply go to the [core commands file](https://github.com/Travus/Travus_Bot_Base/
 ### Set Custom Status Message
 Do you want to set a custom status message instead of it's prefix? You can do that if you want.
 
-This needs to be changed near the end of the `on_ready` section in the [main file](main.py). How to set the status is described in the [Discord.py documentation](https://discordpy.readthedocs.io/en/latest/faq.html#how-do-i-set-the-playing-status). Secondly you need to remove the line that changes the status when the prefix is changed in the prefix command in the [core_commands file](core_commands.py).
+This needs to be changed near the end of the `on_ready` section in the main file ([link](https://github.com/Travus/Travus_Bot_Base/blob/2b74c022d6b7553005b17b0efa14ea9a9663d1cc/main.py#L195)). How to set the status is described in the [Discord.py documentation](https://discordpy.readthedocs.io/en/latest/faq.html#how-do-i-set-the-playing-status). Secondly you need to remove the line that changes the status when the prefix is changed in the prefix command in the core_commands file ([link](https://github.com/Travus/Travus_Bot_Base/blob/2b74c022d6b7553005b17b0efa14ea9a9663d1cc/core_commands.py#L101)).
 
