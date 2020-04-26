@@ -1,5 +1,5 @@
 # Documentation
-This page serves as documentation for all classes and functions exposed for usage in the *[travus_bot_base.py](https://github.com/Travus/Travus_Bot_Base/blob/master/travus_bot_base.py)* file. These are intended to make module development possible and easy. Some of the classes and functions described here is required to make fully fledged modules, such as the [TravusBotBase](#class-travusbotbase) class and the [add_module](#add_modulename-author-cog-description-additional_credits-image_link) function. Meanwhile other classes and functions are intended to be used to make development easier, such as the [GlobalTextChannel](#class-globaltextchannel) class or the [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded) function. To see some of the functionality documented here used in practise, see the [wiki entry about modules](Module_Creation.md).
+This page serves as documentation for all classes and functions exposed for usage in the *[travus_bot_base.py](https://github.com/Travus/Travus_Bot_Base/blob/master/travus_bot_base.py)* file. These are intended to make module development possible and easy. Some of the classes and functions described here is required to make fully fledged modules, such as the [TravusBotBase](#class-travusbotbase) class and the [add_module](#add_modulename-author-usage-description-additional_credits-image_link) function. Meanwhile other classes and functions are intended to be used to make development easier, such as the [GlobalTextChannel](#class-globaltextchannel) class or the [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded) function. To see some of the functionality documented here used in practise, see the [wiki entry about modules](Module_Creation.md).
 
 <br>
 
@@ -11,7 +11,7 @@ This page serves as documentation for all classes and functions exposed for usag
 * [TravusBotBase](#class-travusbotbase)
     * [class variables](#db_con)
     * [get_bot_prefix](#get_bot_prefix)
-    * [add_module](#add_modulename-author-cog-description-additional_credits-image_link)
+    * [add_module](#add_modulename-author-usage-description-additional_credits-image_link)
     * [remove_module](#remove_modulename)
     * [add_commands](#add_commandscommand_list)
     * [remove_commands](#remove_commandscommand_list)
@@ -37,6 +37,7 @@ This page serves as documentation for all classes and functions exposed for usag
     * [del_message](#await-del_messagemsg)
     * [clean](#cleanctx-text-escape_markdown)
     * [unembed_urls](#unembed_urlstext)
+    * [split_long_messages](#split_long_messagestext-max_len-delimiter)
 
 <br> <br>
 
@@ -448,3 +449,18 @@ These functions are not part of any class. They are meant to make certain action
   **Returns**  
   The un-embeded text.  
   **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str)
+
+
+<br>
+
+* #### split_long_messages(text, max_len, delimiter)
+  This function takes a text, a max length, and a delimiter. Splits the text at delimiters into the least amount of parts in such a way that no part of it is longer than the max length if possible. The delimiter is not removed in the process. This function is intended to be used to split messages that are too long for Discord to be split into multiple smaller ones.
+  
+  **Parameters**  
+  * **text**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The text to split into parts.
+  * **max_len**([int](https://docs.python.org/3/library/functions.html#int)) - The maximum length of the individual parts. Defaults to `1950`.
+  * **delimiter**([str](https://docs.python.org/3/library/stdtypes.html#str)) - A single character on which the text can be split. Defaults to `' '` (space).
+  
+  **Returns**  
+  The text split into parts of max length.  
+  **Type:** List[[str](https://docs.python.org/3/library/stdtypes.html#str)]
