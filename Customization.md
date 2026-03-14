@@ -7,7 +7,7 @@ For additional customization of features that come with the bot base, the code c
 ### Changing Requirements for Existing Commands  
 Are you unhappy with the existing requirements? Do you want to restrict module loading to bot owner only? Do you want to let server administrators set default modules and prefix? Use manage server or a role instead of administrator for some commands? Let everyone see the module list? Well, you can do any of these things, and much more!
 
-Simply go to the [core commands file](https://github.com/Travus/Travus_Bot_Base/blob/master/core_commands.py) and locate the command in question. Above the command you will find decorators that set the requirements, such as `@commands.is_owner()`. Here you can simply add, remove or change the requirements by using [Discord.py checks](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html#checks). If the command has subcommands, make sure you make sure the checks are also replaced for the subcommands.
+Simply go to the [core commands file](https://github.com/Travus/Travus_Bot_Base/blob/main/core_commands.py) and locate the command in question. Above the command you will find decorators that set the requirements, such as `@commands.is_owner()`. Here you can simply add, remove or change the requirements by using [Discord.py checks](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html#checks). If the command has subcommands, make sure you make sure the checks are also replaced for the subcommands.
 
 <br>
 

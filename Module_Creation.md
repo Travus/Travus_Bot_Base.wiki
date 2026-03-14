@@ -6,7 +6,7 @@ Creating modules and custom functionality within them will require knowledge of 
 
 If you do not have Python and discord.py knowledge, but wish to learn the two then there are discord servers dedicated to both, namely the [Python server]( https://discord.gg/r3sSKJJ) an the [discord.py server](https://discord.gg/r3sSKJJ). Please note thar the discord.py server will likely not offer you any help unless you have at least basic knowledge of Python. Also, please do not bother either of these servers with Travus Bot Base specific issues, rather address these to me via [this contact info](Home.md#contact--credits).
 
-This page will split the module creation process into 4 steps, step 0 through 3. Feel free to also look at the [core_commands](https://github.com/Travus/Travus_Bot_Base/blob/master/core_commands.py) file to see how it is implemented, since it is a module under the hood as well.
+This page will split the module creation process into 4 steps, step 0 through 3. Feel free to also look at the [core_commands](https://github.com/Travus/Travus_Bot_Base/blob/main/core_commands.py) file to see how it is implemented, since it is a module under the hood as well.
 * [Step 0: Commands we wish to add](#step-0-commands-we-wish-to-add)
 * [Step 1: Creating a Cog & Making It Loadable](#step-1-creating-a-cog--making-it-loadable)
 * [Step 2: Add Command Help & Usage Information](#step-2-add-command-help--usage-information)

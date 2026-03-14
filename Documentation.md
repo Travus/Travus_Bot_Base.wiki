@@ -1,15 +1,15 @@
 # Documentation
-This page serves as documentation for all classes and functions exposed for usage in the *[travus_bot_base.py](https://github.com/Travus/Travus_Bot_Base/blob/master/travus_bot_base.py)* file. These are intended to make module development possible and easy. Some of the classes and functions described here is required to make fully fledged modules, such as the [TravusBotBase](#class-travusbotbase) class and the [add_module](#add_modulename-author-usage-description-additional_credits-image_link) function. Meanwhile other classes and functions are intended to be used to make development easier, such as the [GlobalTextChannel](#class-globaltextchannel) class or the [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded) function. To see some of the functionality documented here used in practise, see the [wiki entry about modules](Module_Creation.md).
+This page serves as documentation for all classes and functions exposed for usage in the *[travus_bot_base.py](https://github.com/Travus/Travus_Bot_Base/blob/main/travus_bot_base.py)* file. These are intended to make module development possible and easy. Some of the classes and functions described here is required to make fully fledged modules, such as the [TravusBotBase](#class-travusbotbase) class and the [add_module](#add_modulename-author-usage-description-additional_credits-image_link) function. Meanwhile other classes and functions are intended to be used to make development easier, such as the [GlobalTextChannel](#class-globaltextchannel) class or the [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded) function. To see some of the functionality documented here used in practise, see the [wiki entry about modules](Module_Creation.md).
 
 <br>
 
 **Table of Contents**  
 * [GlobalChannel](#class-globalchannel)
-    * [convert](#await-convertctx-channel)
+    * [convert](#await-convertctx-argument)
 * [GlobalTextChannel](#class-globaltextchannel)
-    * [convert](#await-convertctx-text_channel)
+    * [convert](#await-convertctx-argument-1)
 * [TravusBotBase](#class-travusbotbase)
-    * [class variables](#db_con)
+    * [class variables](#db)
     * [get_bot_prefix](#get_bot_prefix)
     * [add_module](#add_modulename-author-usage-description-additional_credits-image_link)
     * [remove_module](#remove_modulename)
@@ -28,10 +28,6 @@ This page serves as documentation for all classes and functions exposed for usag
 * [Standalone Functions](#standalone-functions)
     * [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded)
     * [send_in_global_channel](#await-send_in_global_channelctx-channel-msg-other_dms)
-    * [db_get_one](#await-db_get_oneconnection-query-variables)
-    * [db_get_all](#await-db_get_allconnection-query-variables)
-    * [db_set](#await-db_setconnection-query-variables)
-    * [db_set_many](#await-db_set_manyconnection-queries-variables)
     * [can_run](#await-can_runcommand-ctx)
     * [cur_time](#cur_time)
     * [del_message](#await-del_messagemsg)
@@ -43,55 +39,55 @@ This page serves as documentation for all classes and functions exposed for usag
 
 ---
 ### *class* GlobalChannel
-Converts to a [TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel), [VoiceChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.VoiceChannel) or [User](https://discordpy.readthedocs.io/en/latest/api.html?#discord.User).  
-This class can be used by typing command arguments, in which case the argument will automatically be converted to one of the above mentioned types. It can also be manually used via its [convert](#await-convertctx-channel) method. If the conversion fails the command will fail and return its usage to the user, if defined. This converter will convert `dm` and similar keywords into the user themselves.
+Converts to a [TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel), [VoiceChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.VoiceChannel), [DMChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.DMChannel) or other channel type.
+This class can be used by typing command arguments, in which case the argument will automatically be converted to one of the above mentioned types. It can also be manually used via its [convert](#await-convertctx-argument) method. If the conversion fails the command will fail and return its usage to the user, if defined. This converter will convert `dm` and similar keywords into the user's DM channel.
 
 The lookup strategy is as follows (in order):
-1. The `dm`, `dms`, `pm` and `pms` keywords.
-2. Converting to a user via [converter](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.UserConverter).
+1. The `dm`, `dms`, `pm` and `pms` keywords (returns a [DMChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.DMChannel)).
+2. Converting to a user via [converter](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.UserConverter), then getting their DM channel.
 3. Converting to a text channel via [converter](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.TextChannelConverter).
 4. Getting the channel with ID via [Bot.get_channel](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Bot.get_channel).
 
 <br>
 
-* #### *await* convert(ctx, channel)
-  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
+* #### *await* convert(ctx, argument)
+  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).
   This function does the actual conversion, it is automatically called when used as typing in command arguments, and can be called manually.
 
   **Parameters**
   * **ctx**([discord.ext.commands.Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context)) - The context the triggering command was ran with.
-  * **channel**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The argument that is being converted.
+  * **argument**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The argument that is being converted.
 
-  **Returns**  
-  Any kind of channel, including a user which can be used as a DM channel.  
-  **Type:** Union\[[TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel), [VoiceChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.VoiceChannel), [User](https://discordpy.readthedocs.io/en/latest/api.html?#discord.User)]
+  **Returns**
+  Any kind of channel, including a DM channel.
+  **Type:** Union\[[TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel), [VoiceChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.VoiceChannel), [DMChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.DMChannel), ...]
 
 <br> <br>
 
 ---
 ### *class* GlobalTextChannel
-Converts to a [TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel) or [User](https://discordpy.readthedocs.io/en/latest/api.html?#discord.User).  
-This class can be used by typing command arguments, in which case the argument will automatically be converted to one of the above mentioned types. It can also be manually used via its [convert](#await-convertctx-text_channel) method. If the conversion fails the command will fail and return its usage to the user, if defined. This converter will convert `dm` and similar keywords into the user themselves.
+Converts to a [TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel) or [DMChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.DMChannel).
+This class can be used by typing command arguments, in which case the argument will automatically be converted to one of the above mentioned types. It can also be manually used via its [convert](#await-convertctx-argument-1) method. If the conversion fails the command will fail and return its usage to the user, if defined. This converter will convert `dm` and similar keywords into the user's DM channel.
 
 The lookup strategy is as follows (in order):
-1. The `dm`, `dms`, `pm` and `pms` keywords.
-2. Converting to a user via [converter](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.UserConverter).
+1. The `dm`, `dms`, `pm` and `pms` keywords (returns a [DMChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.DMChannel)).
+2. Converting to a user via [converter](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.UserConverter), then getting their DM channel.
 3. Converting to a text channel via [converter](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.TextChannelConverter).
 4. Getting the channel with ID via [Bot.get_channel](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Bot.get_channel).
 
 <br>
 
-* #### *await* convert(ctx, text_channel)
-  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
+* #### *await* convert(ctx, argument)
+  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).
   This function does the actual conversion, it is automatically called when used as typing in command arguments, and can be called manually.
 
   **Parameters**
   * **ctx**([discord.ext.commands.Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context)) - The context the triggering command was ran with.
-  * **text_channel**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The argument that is being converted.
+  * **argument**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The argument that is being converted.
 
-  **Returns**  
-  Any kind of text channel, including a user which can be used as a DM channel.  
-  **Type:** Union\[[TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel), [User](https://discordpy.readthedocs.io/en/latest/api.html?#discord.User)]
+  **Returns**
+  Any kind of text channel, including a DM channel.
+  **Type:** Union\[[TextChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.TextChannel), [DMChannel](https://discordpy.readthedocs.io/en/latest/api.html?#discord.DMChannel), ...]
 
 <br> <br>
 
@@ -102,9 +98,9 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 
 <br>
 
-* ##### db_con
-  The connection to the database the bot opens and uses. This uses the [asqlite](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1) implementation by [Rapptz](https://github.com/Rapptz). This connection is intended to be used with some of the [standalone database functions](#await-db_get_oneconnection-query-variables) provided.  
-  **Type:** [asqlite.Connection](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1#file-asqlite-py-L227)
+* ##### db
+  The connection pool to the PostgreSQL database the bot opens and uses. This uses [asyncpg](https://github.com/MagicStack/asyncpg). Use `async with self.bot.db.acquire() as conn:` to get a connection from the pool.
+  **Type:** [asyncpg.Pool](https://magicstack.github.io/asyncpg/current/api/index.html#asyncpg.pool.Pool)
 
 <br>
 
@@ -282,7 +278,7 @@ This class is used to store information for a module's about entry, and is respo
 
 ---
 ### Standalone Functions
-These functions are not part of any class. They are meant to make certain actions easier for module developers as they can handle some usual things for you. There is also a wrapper for the included [asqlite](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1) async sqlite3 solution included, though these do not need to be used.
+These functions are not part of any class. They are meant to make certain actions easier for module developers as they can handle some usual things for you.
 
 <br>
 
@@ -322,70 +318,6 @@ These functions are not part of any class. They are meant to make certain action
   * **channel**([GlobalTextChannel](#class-globaltextchannel)) - The channel the message should be sent to.
   * **msg**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The message to send.
   * **other_dms**([bool](https://docs.python.org/3/library/functions.html#bool)) - If sending to direct messages of other users is allowed. Defaults to `False`.
-
-
-<br>
-
-* #### *await* db_get_one(connection, query, variables)
-  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
-  Retrieve one result from the database, using [fetchone](https://docs.python.org/3/library/sqlite3.html#sqlite3.Cursor.fetchone).
-  
-  **Parameters**  
-  * **connection**([asqlite.Connection](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1#file-asqlite-py-L227)) - The database connection. Should be [TravusBotBase.db_con](#db_con).
-  * **query**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The database query. Should be a standard sqlite3 query.
-  * **variables**(Tuple\[[Any](https://docs.python.org/3/library/typing.html#typing.Any)]) - A tuple of variables for the query.
-  
-  **Returns**  
-  A tuple of results or None if nothing was found.  
-  **Type:** Optional\[Tuple\[[Any](https://docs.python.org/3/library/typing.html#typing.Any)]]
-
-
-<br>
-
-* #### *await* db_get_all(connection, query, variables)
-  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
-  Retrieve all results from the database, using [fetchall](https://docs.python.org/3/library/sqlite3.html#sqlite3.Cursor.fetchall).
-  
-  **Parameters**  
-  * **connection**([asqlite.Connection](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1#file-asqlite-py-L227)) - The database connection. Should be [TravusBotBase.db_con](#db_con).
-  * **query**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The database query. Should be a standard sqlite3 query.
-  * **variables**(Tuple\[[Any](https://docs.python.org/3/library/typing.html#typing.Any)]) - A tuple of variables for the query.
-  
-  **Returns**  
-  A list of tuples of results or None if nothing was found.  
-  **Type:** Optional\[List\[Tuple\[[Any](https://docs.python.org/3/library/typing.html#typing.Any)]]]
-
-
-<br>
-
-* #### *await* db_set(connection, query, variables)
-  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
-  Execute a database query with [execute](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.execute).
-  
-  **Parameters**  
-  * **connection**([asqlite.Connection](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1#file-asqlite-py-L227)) - The database connection. Should be [TravusBotBase.db_con](#db_con).
-  * **query**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The database query. Should be a standard sqlite3 query.
-  * **variables**(Tuple\[[Any](https://docs.python.org/3/library/typing.html#typing.Any)]) - A tuple of variables for the query.
-  
-  **Returns**  
-  If an integrity error was encountered the error is returned, otherwise `None` is returned.  
-  **Type:** Optional\[[sqlite3.IntegrityError](https://docs.python.org/3/library/sqlite3.html#sqlite3.IntegrityError)]
-
-
-<br>
-
-* #### *await* db_set_many(connection, queries, variables)
-  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
-  Execute multiple consecutive database queries with [execute](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.execute). If there are less tuples of variables than queries, then the missing variable tuples are assumed to be empty. This was many variable-less queries can be run without having to include the appropriate amount of empty variable tuples.
-  
-  **Parameters**  
-  * **connection**([asqlite.Connection](https://gist.github.com/Rapptz/c1ff9fc7dc15194f305eb13e6cb57de1#file-asqlite-py-L227)) - The database connection. Should be [TravusBotBase.db_con](#db_con).
-  * **queries**(Tuple\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - A tuple of database queries. Should be a standard sqlite3 query.
-  * **variables**(Tuple\[Tuple\[[Any](https://docs.python.org/3/library/typing.html#typing.Any)]) - A tuple of tuples of variables for the queries in order.
-  
-  **Returns**  
-  If an integrity error was encountered the error is returned, otherwise `None` is returned.  
-  **Type:** Optional\[[sqlite3.IntegrityError](https://docs.python.org/3/library/sqlite3.html#sqlite3.IntegrityError)]
 
 
 <br>
