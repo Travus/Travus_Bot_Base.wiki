@@ -2,9 +2,9 @@
 This page will walk you through the basics of making a module to add extra functionality. It will go over how to add usage information to your commands, how to make your commands compatible with the [help](Commands.md#help-commands) command, how to make your module command compatible with the [about](Commands.md#view-module--bot-information) and [usage](Commands.md#help-commands) commands, and just the general setup of how to create modules.
 
 ### Foreword
-Creating modules and custom functionality within them will require knowledge of both [Python](https://www.python.org/) ([docs](https://docs.python.org/3/)) and [discord.py](https://github.com/Rapptz/discord.py) ([docs](https://discordpy.readthedocs.io/en/latest/)). If you are out for something easier, then the Travus Bot Base is not what you are looking for. In this case I would recommend a different bot who does what. If you are looking for some light customizable commands, then take a look at [Dyno](https://dyno.gg/), and see if that works for you.
+Creating modules and custom functionality within them will require knowledge of both [Python](https://www.python.org/) ([docs](https://docs.python.org/3/)) and [discord.py](https://github.com/Rapptz/discord.py) ([docs](https://discordpy.readthedocs.io/en/latest/)). If you are out for something easier, then the Travus Bot Base is not what you are looking for. In this case I would recommend a different bot that does what you need. If you are looking for some light customizable commands, then take a look at [Dyno](https://dyno.gg/), and see if that works for you.
 
-If you do not have Python and discord.py knowledge, but wish to learn the two then there are discord servers dedicated to both, namely the [Python server]( https://discord.gg/r3sSKJJ) an the [discord.py server](https://discord.gg/r3sSKJJ). Please note thar the discord.py server will likely not offer you any help unless you have at least basic knowledge of Python. Also, please do not bother either of these servers with Travus Bot Base specific issues, rather address these to me via [this contact info](Home.md#contact--credits).
+If you do not have Python and discord.py knowledge, but wish to learn the two then there are discord servers dedicated to both, namely the [Python server]( https://discord.gg/r3sSKJJ) and the [discord.py server](https://discord.gg/r3sSKJJ). Please note that the discord.py server will likely not offer you any help unless you have at least basic knowledge of Python. Also, please do not bother either of these servers with Travus Bot Base specific issues, rather address these to me via [this contact info](Home.md#contact--credits).
 
 This page will split the module creation process into 4 steps, step 0 through 3. Feel free to also look at the [core_commands](https://github.com/Travus/Travus_Bot_Base/blob/main/core_commands.py) file to see how it is implemented, since it is a module under the hood as well.
 * [Step 0: Commands we wish to add](#step-0-commands-we-wish-to-add)
@@ -120,7 +120,7 @@ class SampleCog(commands.Cog):
     
     @commands.command(name="greet", usage="<OTHER USER>")
     async def greet(self, ctx, other: Member):
-        """This command greets another used, mentioning both of you."""
+        """This command greets another user, mentioning both of you."""
         await ctx.send(f"{ctx.author.mention} greets {other.mention}!")
     
     @commands.has_permissions(administrator=True)
@@ -176,7 +176,7 @@ class SampleCog(commands.Cog):
     
     @commands.command(name="greet", usage="<OTHER USER>")
     async def greet(self, ctx, other: Member):
-        """This command greets another used, mentioning both of you."""
+        """This command greets another user, mentioning both of you."""
         await ctx.send(f"{ctx.author.mention} greets {other.mention}!")
     
     @commands.has_permissions(administrator=True)

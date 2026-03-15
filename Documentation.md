@@ -298,8 +298,8 @@ These functions are not part of any class. They are meant to make certain action
   
   **Parameters**  
   * **duration**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The duration to parse into seconds.
-  * **minimum**(Optional\[[int](https://docs.python.org/3/library/functions.html#int)]) - The maximum amount of time in seconds. No maximum if omitted.
-  * **maximum**(Optional\[[int](https://docs.python.org/3/library/functions.html#int)]) - The minimum amount of time in seconds. No minimum if omitted. 
+  * **minimum**(Optional\[[int](https://docs.python.org/3/library/functions.html#int)]) - The minimum amount of time in seconds. No minimum if omitted.
+  * **maximum**(Optional\[[int](https://docs.python.org/3/library/functions.html#int)]) - The maximum amount of time in seconds. No maximum if omitted.
   * **error_on_exceeded**([bool](https://docs.python.org/3/library/functions.html#bool)) - Raise exception when exceeding limit. Defaults to `True`. 
   
   **Returns**  
@@ -373,7 +373,7 @@ These functions are not part of any class. They are meant to make certain action
 <br>
 
 * #### unembed_urls(text)
-  This function takes a text, and un-embeds URLs who would otherwise embed. All URLs whose embeds are not already suppressed will be turned into URLs with surprised embeds by the usage of `<>`.
+  This function takes a text, and un-embeds URLs that would otherwise embed. All URLs whose embeds are not already suppressed will be turned into URLs with suppressed embeds by the usage of `<>`.
   
   **Parameters**  
   * **text**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The text in which to un-embed URLs.

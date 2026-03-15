@@ -52,7 +52,7 @@ When passing a command name alongside the help command the command's help inform
 
 **Command: `usage (BOT NAME)`**  
 **Examples: `usage`, `usage My Discord Bot`**  
-The usage command returns a message intended to clarify how to us the bot, going over how to use the help command and how to run commands.
+The usage command returns a message intended to clarify how to use the bot, going over how to use the help command and how to run commands.
 
 **Command: `usage <MODULE NAME>`**  
 **Examples: `usage dev`**  
@@ -174,7 +174,7 @@ This command lets the bot owner shut the bot off. If the command is used without
 The bot base comes with the *dev* module included. The dev module has 5 commands intended for simpler development and testing of commands. The dev module can be loaded with the `module load dev` command and is not required for the bot to function.
 
 
-<br><nbr>
+<br><br>
 
 ### Getting IDs  
 In order to make commands, sometimes it helps to have a overview over IDs that represent channels and roles in a server. These can then be used to refer to the role or channel they represent.
@@ -184,7 +184,7 @@ In order to make commands, sometimes it helps to have a overview over IDs that r
 This command lets users who can manage channels lists channel names and their corresponding IDs. This command takes two arguments. The first argument is the channel you want the ID of, alternatively the keyword `all` can be used in order to get a list of all channels and their IDs. The second argument is the channel the IDs should be posted in. This can be any text channel both the user and the bot can write in, this can even be in another server. If the keyword `dm` is used instead the bot will post the IDs in the user's direct messages. If the second argument is omitted, the IDs will be posted in the current channel.
 
 **Command: `roleids <ROLE/all> (OUTPUT CHANNEL/dm)`**  
-**Examples: `roleids admin bot_room`, `channelids all dm`, `channelids muted`**  
+**Examples: `roleids admin bot_room`, `roleids all dm`, `roleids muted`**  
 This command lets users who can manage roles lists role names and their corresponding IDs. This command takes two arguments. The first argument is the role you want the ID of, alternatively the keyword `all` can be used in order to get a list of all roles and their IDs. The second argument is the channel the IDs should be posted in. This can be any text channel both the user and the bot can write in, this can even be in another server. If the keyword `dm` is used instead the bot will post the IDs in the user's direct messages. If the second argument is omitted, the IDs will be posted in the current channel.
 
 ---
