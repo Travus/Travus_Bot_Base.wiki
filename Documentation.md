@@ -1,5 +1,5 @@
 # Documentation
-This page serves as documentation for all classes and functions exposed for usage in the *[travus_bot_base.py](https://github.com/Travus/Travus_Bot_Base/blob/main/travus_bot_base.py)* file. These are intended to make module development possible and easy. Some of the classes and functions described here is required to make fully fledged modules, such as the [TravusBotBase](#class-travusbotbase) class and the [add_module](#add_modulename-author-usage-description-additional_credits-image_link) function. Meanwhile other classes and functions are intended to be used to make development easier, such as the [GlobalTextChannel](#class-globaltextchannel) class or the [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded) function. To see some of the functionality documented here used in practise, see the [wiki entry about modules](Module_Creation.md).
+This page serves as documentation for all classes and functions exposed for usage in the *[travus_bot_base.py](https://github.com/Travus/Travus_Bot_Base/blob/main/travus_bot_base.py)* file. These are intended to make module development possible and easy. Some of the classes and functions described here is required to make fully fledged modules, such as the [TravusBotBase](#class-travusbotbase) class and the [add_module](#add_modulename-author-usage-description-additional_credits-image_link) function. Meanwhile other classes and functions are intended to be used to make development easier, such as the [GlobalTextChannel](#class-globaltextchannel) class or the [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded) function. To see some of the functionality documented here used in practise, see the [wiki entry about modules](Module-Creation).
 
 <br>
 
@@ -28,6 +28,7 @@ This page serves as documentation for all classes and functions exposed for usag
 * [Standalone Functions](#standalone-functions)
     * [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded)
     * [send_in_global_channel](#await-send_in_global_channelctx-channel-msg-other_dms)
+    * [send_long_text](#await-send_long_textctx-text)
     * [can_run](#await-can_runcommand-ctx)
     * [cur_time](#cur_time)
     * [del_message](#await-del_messagemsg)
@@ -135,14 +136,20 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 <br>
 
 * ##### prefix
-  The secondary bot prefix beside pinging the bot. Changed via the [prefix command](Commands.md#changing-prefix). If no secondary prefix is set, this is `None`. Defaults to `None`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `!`.  
+  The secondary bot prefix beside pinging the bot. Changed via the [prefix command](Commands#changing-prefix). If no secondary prefix is set, this is `None`. Defaults to `None`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `!`.  
   **Type:** Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]
 
 <br>
 
 * ##### delete_messages
-  Determines if the bot is set to delete command triggers. Changed via the [deletemessages command](Commands.md#deleting-command-triggers). This is `1` when command triggers are deleted, and `0` when not. Defaults to `1`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `1`.  
+  Determines if the bot is set to delete command triggers. Changed via the [deletemessages command](Commands#deleting-command-triggers). This is `1` when command triggers are deleted, and `0` when not. Defaults to `1`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `1`.
   **Type:** [int](https://docs.python.org/3/library/functions.html#int)
+
+<br>
+
+* ##### send_long_text
+  The handler used to send text that may exceed Discord's message limit. Defaults to [send_long_text](#await-send_long_textctx-text), which sends short text as a code block and uploads long text as a `.txt` file. Can be reassigned to a custom async function to change the behavior (e.g. uploading to a paste service). See the [Customization](Customization#replacing-the-long-output-handler) page for details.
+  **Type:** Callable\[\[[Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context), [str](https://docs.python.org/3/library/stdtypes.html#str)], Coroutine\[Any, Any, None]]
 
 <br>
 
@@ -168,7 +175,7 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 <br>
 
 * #### add_module(name, author, usage, description, additional_credits, image_link)
-  This function registers a module's information with the bot. This is required for the [about](Commands.md#view-module--bot-information) and [usage](Commands.md#help-commands) commands to work for the module. For more info see the [wiki entry about modules](Module_Creation.md). As such this function should be called when loading a new module.
+  This function registers a module's information with the bot. This is required for the [about](Commands#view-module--bot-information) and [usage](Commands#help-commands) commands to work for the module. For more info see the [wiki entry about modules](Module-Creation). As such this function should be called when loading a new module.
   
   **Parameters**
   * **name**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The module name. This is what the about command will use.
@@ -206,7 +213,7 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 
 * #### *await* update_command_states()
   This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).  
-  This function queries the database and updates the visibility and availability of all added commands according to what they have been set to by the [command command](Commands.md#disable--hide-commands). This is automatically ran when modules are loaded or reloaded. If commands are added outside of module loading, this command should be called to set the appropriate visibility and availability as to what was previously saved.
+  This function queries the database and updates the visibility and availability of all added commands according to what they have been set to by the [command command](Commands#disable--hide-commands). This is automatically ran when modules are loaded or reloaded. If commands are added outside of module loading, this command should be called to set the appropriate visibility and availability as to what was previously saved.
 
 <br>
 
@@ -259,7 +266,7 @@ This class is used to store information for a command's help entry, and is respo
 ---
 ### *class* TravusBotBase._ModuleInfo
 Represents the about info for a module.  
-This class is used to store information for a module's about entry, and is responsible for generating the embed that is sent be the [about command](Commands.md#view-module--bot-information).
+This class is used to store information for a module's about entry, and is responsible for generating the embed that is sent be the [about command](Commands#view-module--bot-information).
 
 > **NOTE:** This is a internal class, private to the [TravusBotBase](#class-travusbotbase) class. It is used by the about command, and is not intended to be created outside of the TravusBotBase. Detailed information about the contents of this internal class will not be given here, for more information check the class definition.
 
@@ -318,6 +325,17 @@ These functions are not part of any class. They are meant to make certain action
   * **channel**([GlobalTextChannel](#class-globaltextchannel)) - The channel the message should be sent to.
   * **msg**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The message to send.
   * **other_dms**([bool](https://docs.python.org/3/library/functions.html#bool)) - If sending to direct messages of other users is allowed. Defaults to `False`.
+
+
+<br>
+
+* #### *await* send_long_text(ctx, text)
+  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).
+  Sends text as a code block if it fits within Discord's message limit, otherwise uploads it as a `.txt` file. This is the default handler assigned to `bot.send_long_text`. Currently used by the `eval` command, and may be used by other commands in the future. Can be replaced with a custom implementation (e.g. a paste service) by reassigning `bot.send_long_text` — see the [Customization](Customization#replacing-the-long-output-handler) page.
+
+  **Parameters**
+  * **ctx**([discord.ext.commands.Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context)) - The context the triggering command was ran with.
+  * **text**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The text to send.
 
 
 <br>

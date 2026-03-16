@@ -11,6 +11,38 @@ Simply go to the [core commands file](https://github.com/Travus/Travus_Bot_Base/
 
 <br>
 
+### Replacing the Long Output Handler
+When command output is too long for a Discord message, the bot uploads it as a text file by default. This is currently used by the `eval` command and may be used by other commands in the future. You can replace this behavior with your own implementation, for example to upload to a paste service instead.
+
+The handler is stored as `bot.send_long_text` and can be reassigned to any async function matching the signature `async def(ctx: Context, text: str) -> None`. For example, you could override it in your module's `setup()` function:
+
+```python
+async def my_paste_handler(ctx, text):
+    """Your custom paste handler for long messages."""
+    if len(text) <= 1950:
+        await ctx.send(f"```py\n{text}\n```")
+    else:
+        url = await upload_to_my_paste_service(text)
+        await ctx.send(url)
+
+async def setup(bot):
+    bot.send_long_text = my_paste_handler
+```
+
+The default implementation ([link](https://github.com/Travus/Travus_Bot_Base/blob/main/travus_bot_base.py#L792)) sends text as a `` ```py `` code block if it fits, otherwise uploads it as an `output.txt` file:
+
+```python
+async def send_long_text(ctx: Context, text: str) -> None:
+    """Send text as a code block if short enough, otherwise upload as a .txt file."""
+    if len(text) <= 1950:
+        await ctx.send(f"```py\n{text}\n```")
+    else:
+        file = discord.File(io.BytesIO(text.encode()), filename="output.txt")
+        await ctx.send("Output too long, uploaded as file.", file=file)
+```
+
+<br>
+
 ### Set Custom Status Message
 Do you want to set a custom status message instead of it's prefix? You can do that if you want.
 

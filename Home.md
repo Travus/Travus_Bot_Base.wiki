@@ -2,10 +2,10 @@
 
 ### Wiki content:
 
-* [Command overview](Commands.md)
-* [Documentation](Documentation.md)
-* [Module Creation](Module_Creation.md)
-* [Customization](Customization.md)
+* [Command overview](Commands)
+* [Documentation](Documentation)
+* [Module Creation](Module-Creation)
+* [Customization](Customization)
 
 <br>
 
@@ -22,5 +22,5 @@ If you need to get in contact with me for any reason, feel free to send me a mes
 The *Travus Bot Base* is made by [Travus](https://github.com/Travus).  
 [Discord.py](https://github.com/Rapptz/discord.py) is made by [Rapptz](https://github.com/Rapptz) and the other contributors to the project.
 
-The *Travus Bot Base* is made under the [MIT License](LICENSE.md), meaning you are welcome to change, redistribute, and use it however you see fit. I am not liable for any problems you may encounter by using the bot base.
+The *Travus Bot Base* is made under the [MIT License](https://github.com/Travus/Travus_Bot_Base/blob/main/LICENSE), meaning you are welcome to change, redistribute, and use it however you see fit. I am not liable for any problems you may encounter by using the bot base.
 
