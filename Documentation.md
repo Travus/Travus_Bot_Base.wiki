@@ -11,6 +11,8 @@ This page serves as documentation for all classes and functions exposed for usag
 * [TravusBotBase](#class-travusbotbase)
     * [class variables](#db)
     * [get_bot_prefix](#get_bot_prefix)
+    * [send_response](#await-send_responseinteraction-content)
+    * [update_status](#await-update_statustextactivity_type)
     * [add_module](#add_modulename-author-usage-description-additional_credits-image_link)
     * [remove_module](#remove_modulename)
     * [add_commands](#add_commandscommand_list)
@@ -32,7 +34,8 @@ This page serves as documentation for all classes and functions exposed for usag
     * [can_run](#await-can_runcommand-ctx)
     * [cur_time](#cur_time)
     * [del_message](#await-del_messagemsg)
-    * [clean](#cleanctx-text-escape_markdown)
+    * [clean](#cleanctx-text-escape_markdown-replace_backticks)
+    * [clean_no_ctx](#clean_no_ctxbot-guild-text-escape_markdown-replace_backticks)
     * [unembed_urls](#unembed_urlstext)
     * [split_long_messages](#split_long_messagestext-max_len-delimiter)
 
@@ -106,44 +109,56 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 <br>
 
 * ##### last_module_error
-  The last error that occurred during the loading, unloading or reloading of a module. The message stored in this variable is human readable, prepending what module it originates from. If no module errors have occurred since the last restart, this this is `None`.  
-  **Type:** Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]
+  The last error that occurred during the loading, unloading or reloading of a module. The message stored in this variable is human readable, prepending what module it originates from. If no module errors have occurred since the last restart, this this is `None`.
+  **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str) | None
 
 <br>
 
 * ##### last_error
-  The last error that occurred, formatted to include the time it occurred and the ID of the user that caused it, if applicable. These are the same messages that are written to the terminal. If no errors have occurred since the last restart, this is `None`.  
-  **Type:** Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]
+  The last error that occurred, formatted to include the time it occurred and the ID of the user that caused it, if applicable. These are the same messages that are written to the terminal. If no errors have occurred since the last restart, this is `None`.
+  **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str) | None
 
 <br>
 
 * ##### extension_ctx
   This variable saves the context when a module is loaded. Once the module has finished loading, this is set back to `None`. Using this, modules can get some insight into how they are loaded, such as who loaded them, in what channel and server, and so forth.  
-  **Type:** Optional\[[discord.ext.commands.Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context)]
+  **Type:** [discord.ext.commands.Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context) | None
 
 <br>
 
 * ##### help
   This dictionary maps from command names to internal [TravusBotBase._HelpInfo](#class-travusbotbase_helpinfo) objects. This is used by the help command to send help entries. The [_HelpInfo](#class-travusbotbase_helpinfo) class is a private internal class inside the [TravusBotBase](#class-travusbotbase) class.  
-  **Type:** Dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), [TravusBotBase._HelpInfo](#class-travusbotbase_helpinfo)]
+  **Type:** dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), [TravusBotBase._HelpInfo](#class-travusbotbase_helpinfo)]
 
 <br>
 
 * ##### modules
   This dictionary maps from module names to internal [TravusBotBase._ModuleInfo](#class-travusbotbase_moduleinfo) objects. This is used by the about command to send module about entries. The [_ModuleInfo](#class-travusbotbase_moduleinfo) class is a private internal class inside the [TravusBotBase](#class-travusbotbase) class.  
-  **Type:** Dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), [TravusBotBase._ModuleInfo](#class-travusbotbase_moduleinfo)]
+  **Type:** dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), [TravusBotBase._ModuleInfo](#class-travusbotbase_moduleinfo)]
 
 <br>
 
 * ##### prefix
-  The secondary bot prefix beside pinging the bot. Changed via the [prefix command](Commands#changing-prefix). If no secondary prefix is set, this is `None`. Defaults to `None`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `!`.  
-  **Type:** Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]
+  The secondary bot prefix beside pinging the bot. Changed via the [prefix command](Commands#changing-prefix). If no secondary prefix is set, this is `None`. Defaults to `None`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `!`.
+  **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str) | None
 
 <br>
 
 * ##### delete_messages
   Determines if the bot is set to delete command triggers. Changed via the [deletemessages command](Commands#deleting-command-triggers). This is `1` when command triggers are deleted, and `0` when not. Defaults to `1`, but is overwritten with what is read from the database when the bot starts. If nothing is found in the database, it is set to `1`.
   **Type:** [int](https://docs.python.org/3/library/functions.html#int)
+
+<br>
+
+* ##### ephemeral
+  Determines if slash command responses are sent as ephemeral messages (only visible to the invoking user). Changed via the [botconfig ephemeral command](Commands#configuring-slash-commands). Defaults to `True`, but is overwritten with what is read from the database when the bot starts. Module authors can use `bot.send_response()` to respect this setting automatically.
+  **Type:** [bool](https://docs.python.org/3/library/functions.html#bool)
+
+<br>
+
+* ##### core_commands_mode
+  Determines whether core commands are registered as slash commands, prefix commands, or both. Changed via the [botconfig core-commands command](Commands#configuring-slash-commands). Defaults to `"slash"`, but is overwritten with what is read from the database when the bot starts. Accepted values are `"slash"`, `"prefix"`, and `"both"`. The `help` command and `botconfig` group are always available regardless of this setting.
+  **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str)
 
 <br>
 
@@ -154,23 +169,37 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 <br>
 
 * ##### is_connected
-  Used to track if the bot is currently connected to Discord. Set to `0` when the bot disconnects from Discord, set to `1` when the bot connects.  
-  **Type:** [int](https://docs.python.org/3/library/functions.html#int)
-
-<br>
-
-* ##### has_started
-  Used to track if the bot has performed startup actions. Required for bot not to re-run startup code when reconnecting to Discord. Defaults to `0`, set to `1` when startup tasks are completed.  
+  Used to track if the bot is currently connected to Discord. Set to `0` when the bot disconnects from Discord, set to `1` when the bot connects.
   **Type:** [int](https://docs.python.org/3/library/functions.html#int)
 
 <br>
 
 * #### get_bot_prefix()
-  This function is used to retrieve the current secondary bot prefix if one is set. If no secondary bot prefix is set it till return a bot mention in text form, as to work in code blocks, followed by a space.
-  
-  **Returns**  
-  Either the current secondary prefix, or a bot mention followed by a space.  
+  This function is used to retrieve the current secondary bot prefix if one is set. If no secondary bot prefix is set it will return a bot mention in text form, as to work in code blocks, followed by a space.
+
+  **Returns**
+  Either the current secondary prefix, or a bot mention followed by a space.
   **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str)
+
+<br>
+
+* #### *await* send_response(interaction, content)
+  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).
+  Sends a response to a slash command interaction, automatically respecting the [ephemeral](#ephemeral) setting. If the interaction has already been responded to, uses `followup.send` instead. Any additional keyword arguments are passed directly to the underlying send call.
+
+  **Parameters**
+  * **interaction**([discord.Interaction](https://discordpy.readthedocs.io/en/latest/api.html?#discord.Interaction)) - The interaction to respond to.
+  * **content**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The message content. Defaults to an empty string.
+
+<br>
+
+* #### *await* update_status(text, activity_type)
+  This function is a [coroutine](https://docs.python.org/3/library/asyncio-task.html#coroutine).
+  Updates the bot's presence/status message. If no text is given, automatically derives the status from the current [core_commands_mode](#core_commands_mode) and prefix (e.g. `/help`, `prefix: ! | /help`, or `prefix: !`). Can be overridden by passing a custom string.
+
+  **Parameters**
+  * **text**([str](https://docs.python.org/3/library/stdtypes.html#str) | None) - The status text to display. If `None`, derives the text from the current mode and prefix. Defaults to `None`.
+  * **activity_type**([discord.ActivityType](https://discordpy.readthedocs.io/en/latest/api.html?#discord.ActivityType)) - The activity type for the status. Defaults to `discord.ActivityType.listening`.
 
 <br>
 
@@ -180,10 +209,10 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
   **Parameters**
   * **name**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The module name. This is what the about command will use.
   * **author**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The 'Authored By' blurb in the about command. Supports `\n` and `\t`.
-  * **usage**(Optional\[Callable\[\[], Union\[[str](https://docs.python.org/3/library/stdtypes.html#str), [discord.Embed](https://discordpy.readthedocs.io/en/latest/api.html?#discord.Embed)]]) - Function returning str or embed.
-  * **description**(Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - A description of the module. Does not support `\n` and `\t`.
-  * **additional_credits**(Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - The 'Additional Credits' blurb. Similar to **author**.
-  * **image_link**(Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - A link to an image to be shown by the about command.
+  * **usage**(Callable\[\[], [str](https://docs.python.org/3/library/stdtypes.html#str) | [discord.Embed](https://discordpy.readthedocs.io/en/latest/api.html?#discord.Embed)] | None) - Function returning str or embed. Optional.
+  * **description**([str](https://docs.python.org/3/library/stdtypes.html#str) | None) - A description of the module. Does not support `\n` and `\t`. Optional.
+  * **additional_credits**([str](https://docs.python.org/3/library/stdtypes.html#str) | None) - The 'Additional Credits' blurb. Similar to **author**. Optional.
+  * **image_link**([str](https://docs.python.org/3/library/stdtypes.html#str) | [discord.Asset](https://discordpy.readthedocs.io/en/latest/api.html?#discord.Asset) | None) - A link to an image or asset to be shown by the about command. Optional.
 
 <br>
 
@@ -199,7 +228,7 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
   This function serves the same purpose of [discord.ext.commands.Bot.add_command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Bot.add_command), except it allows adding multiple commands as once. It is generally preferred to use [cogs](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?highlight=cog#discord.ext.commands.Cog) instead of loose commands and adding them via this command.
   
   **Parameters**
-  * **command_list**(List\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command)]) - A list of commands.
+  * **command_list**(list\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command)]) - A list of commands.
 
 <br>
 
@@ -207,7 +236,7 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
   This function serves the same purpose of [discord.ext.commands.Bot.remove_command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Bot.remove_command), except it allows removing multiple commands as once. It is generally preferred to use [cogs](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?highlight=cog#discord.ext.commands.Cog) instead of loose commands and removing them via this command.
   
   **Parameters**
-  * **command_list**(List\[Union\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command), [str](https://docs.python.org/3/library/stdtypes.html#str)]]) - A list of commands or names.
+  * **command_list**(list\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command) | [str](https://docs.python.org/3/library/stdtypes.html#str)]) - A list of commands or names.
 
 <br>
 
@@ -218,13 +247,13 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 <br>
 
 * #### add_command_help(command, category, restrictions, examples)
-  This command registers a command help entry for a command. This is required for the command to show up in the help list, and for the help provide a message when it is used with the command name. This command should be called for every command and subcommand added when a module is loaded.
+  This function registers a help entry for a prefix or slash command. This is required for the command to appear in the help list and for the help command to show details when used with the command name. This function should be called for every prefix and slash command (and subcommand) added when a module is loaded.
   
   **Parameters**
-  * **command**([discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command)) - The command for which to add the help entry.
-  * **category**(Optional\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - The category in the help command list to add the command under.
-  * **restrictions**(Dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), Union\[[str](https://docs.python.org/3/library/stdtypes.html#str), List\[[str](https://docs.python.org/3/library/stdtypes.html#str)]]]) - The command restrictions. See below.
-  * **examples**(List\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - A list of strings that, when put after the command, form working examples.
+  * **command**([discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command) | [discord.ext.commands.Group](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Group) | [discord.app_commands.Command](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Command) | [discord.app_commands.Group](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Group)) - The command for which to add the help entry. Accepts both prefix commands and slash commands.
+  * **category**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The category in the help command list to add the command under. Defaults to `"no category"`.
+  * **restrictions**(dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), list\[[str](https://docs.python.org/3/library/stdtypes.html#str)] | [str](https://docs.python.org/3/library/stdtypes.html#str)] | None) - The command restrictions. See below. Optional.
+  * **examples**(list\[[str](https://docs.python.org/3/library/stdtypes.html#str)] | None) - A list of strings that, when put after the command, form working examples. Optional.
   
   **Restrictions**  
   > The command help entry has its own blurb for restrictions. DM-, Server- and Owner-only restrictions are applied automatically. Further command restrictions can be defined by sending a dictionary as a command argument in this command.  
@@ -239,7 +268,7 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
   This command removes the help entry for one or more commands. It can also remove the help entry for all commands in a [cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?highlight=cog#discord.ext.commands.Cog). When a command is removed, it's corresponding help entry should be removed upon removal.
   
   **Parameters**
-  * **command**(Union\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command), [str](https://docs.python.org/3/library/stdtypes.html#str), List\[Union\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command), [str](https://docs.python.org/3/library/stdtypes.html#str)]], Type\[[discord.ext.commands.Cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?highlight=cog#discord.ext.commands.Cog)]]) - A command, command name, list of commands or command names, or a cog class.
+  * **command**([discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command) | [discord.app_commands.Command](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Command) | [discord.app_commands.Group](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Group) | type\[[discord.ext.commands.Cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?highlight=cog#discord.ext.commands.Cog)] | [str](https://docs.python.org/3/library/stdtypes.html#str) | list\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command) | [discord.app_commands.Command](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Command) | [discord.app_commands.Group](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Group) | [str](https://docs.python.org/3/library/stdtypes.html#str)]) - A prefix or slash command, command name, list thereof, or a cog class (removes all prefix and slash commands in the cog).
 
 <br> <br>
 
@@ -305,8 +334,8 @@ These functions are not part of any class. They are meant to make certain action
   
   **Parameters**  
   * **duration**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The duration to parse into seconds.
-  * **minimum**(Optional\[[int](https://docs.python.org/3/library/functions.html#int)]) - The minimum amount of time in seconds. No minimum if omitted.
-  * **maximum**(Optional\[[int](https://docs.python.org/3/library/functions.html#int)]) - The maximum amount of time in seconds. No maximum if omitted.
+  * **minimum**([int](https://docs.python.org/3/library/functions.html#int) | None) - The minimum amount of time in seconds. No minimum if omitted.
+  * **maximum**([int](https://docs.python.org/3/library/functions.html#int) | None) - The maximum amount of time in seconds. No maximum if omitted.
   * **error_on_exceeded**([bool](https://docs.python.org/3/library/functions.html#bool)) - Raise exception when exceeding limit. Defaults to `True`. 
   
   **Returns**  
@@ -375,16 +404,34 @@ These functions are not part of any class. They are meant to make certain action
 
 <br>
 
-* #### clean(ctx, text, escape_markdown)
+* #### clean(ctx, text, escape_markdown, replace_backticks)
   This function takes a text, and attempts to turn mentions into plain text, in order to prevent pings. Can also escape markdown.
-  
-  **Parameters**  
+
+  **Parameters**
   * **ctx**([discord.ext.commands.Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context)) - The context the triggering command was ran with.
   * **text**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The text to clean.
   * **escape_markdown**([bool](https://docs.python.org/3/library/functions.html#bool)) - Whether to escape markdown or not. Defaults to `True`.
-  
-  **Returns**  
-  The cleaned text.  
+  * **replace_backticks**([bool](https://docs.python.org/3/library/functions.html#bool)) - Whether to replace backtick characters with a lookalike to prevent code block breakage. Defaults to `False`.
+
+  **Returns**
+  The cleaned text.
+  **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str)
+
+
+<br>
+
+* #### clean_no_ctx(bot, guild, text, escape_markdown, replace_backticks)
+  This function takes a text, and attempts to turn mentions into plain text, in order to prevent pings. Works identically to [clean](#cleanctx-text-escape_markdown-replace_backticks) but does not require a command context — useful in slash command handlers where no `ctx` object is available.
+
+  **Parameters**
+  * **bot**([TravusBotBase](#class-travusbotbase)) - The bot instance.
+  * **guild**([discord.Guild](https://discordpy.readthedocs.io/en/latest/api.html?#discord.Guild) | None) - The guild the command was used in, or `None` for DMs.
+  * **text**([str](https://docs.python.org/3/library/stdtypes.html#str)) - The text to clean.
+  * **escape_markdown**([bool](https://docs.python.org/3/library/functions.html#bool)) - Whether to escape markdown or not. Defaults to `True`.
+  * **replace_backticks**([bool](https://docs.python.org/3/library/functions.html#bool)) - Whether to replace backtick characters with a lookalike to prevent code block breakage. Defaults to `False`.
+
+  **Returns**
+  The cleaned text.
   **Type:** [str](https://docs.python.org/3/library/stdtypes.html#str)
 
 
@@ -413,4 +460,4 @@ These functions are not part of any class. They are meant to make certain action
   
   **Returns**  
   The text split into parts of max length.  
-  **Type:** List[[str](https://docs.python.org/3/library/stdtypes.html#str)]
+  **Type:** list\[[str](https://docs.python.org/3/library/stdtypes.html#str)]

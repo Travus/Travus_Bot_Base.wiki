@@ -16,17 +16,20 @@ Since the usage the bot sends back when incomplete or incorrect commands are use
 
 <br>
 
-**Table of Contents**  
+**Table of Contents**
 * [Included Commands](#included-commands)
     * [Help Commands](#help-commands)
     * [Changing Prefix](#changing-prefix)
     * [Deleting Command Triggers](#deleting-command-triggers)
+    * [Configuring Slash Commands](#configuring-slash-commands)
     * [Extend Functionality With Modules](#extend-functionality-with-modules)
     * [Set Default Modules](#set-default-modules)
     * [Disable & Hide Commands](#disable--hide-commands)
+    * [Configuration Options](#configuration-options)
     * [View Module & Bot Information](#view-module--bot-information)
     * [Shutting Down](#shutting-down)
 * [Dev Module Commands](#dev-module-commands)
+    * [Checking Bot Responsiveness](#checking-bot-responsiveness)
     * [Getting IDs](#getting-ids)
     * [Advanced Development Commands](#advanced-development-commands)
 
@@ -50,13 +53,12 @@ This is the basic help command. If it is used on it's own it will list all comma
 **Examples: `help about`, `help prefix`, `help help`**  
 When passing a command name alongside the help command the command's help information will be displayed. The help information includes a description of the command, a list of aliases for the command, a set of restrictions, such as required roles, and a list of examples of the command being used. The exact content depends on what the module creator has registered. When using the command with a sub-command, it will attempt to show the sub-command's help text, if unavailable, it will try to display the parent command's help text.
 
-**Command: `usage (BOT NAME)`**  
-**Examples: `usage`, `usage My Discord Bot`**  
-The usage command returns a message intended to clarify how to use the bot, going over how to use the help command and how to run commands.
+**Command: `/usage (module_name)`**
+**Prefix command: `usage (MODULE NAME)`**
+**Examples: `/usage`, `/usage dev`**
+Without an argument, shows general instructions for using the bot. With a module name, shows usage information defined by that module's author. The slash version offers autocomplete for loaded module names.
 
-**Command: `usage <MODULE NAME>`**  
-**Examples: `usage dev`**  
-When using the command with a module name, the usage command will return a message defined by the module creator on how to use the module.
+**Prefix differences:** The core usage text (shown without a module argument) explains prefix command syntax. The slash version's core text explains slash command syntax instead. Module-specific usage output is identical between both.
 
 ---
 <br> <br>
@@ -74,89 +76,133 @@ This will set the prefix to some text or symbol. The new prefix can be multiple 
 ### Deleting Command Triggers  
 There are endless debates on if messages that triggers commands should be deleted or not. Some people prefer having their command triggers removed to reduce clutter, others would like them to stay. This bot base supports both cases, and the behaviour can be toggled on-the-fly by server administrators. Per default this is enabled.
 
-**Command: `deletemessages <on/off>`**  
-**Examples: `deletemessages on`, `deletemessages off`**  
+**Command: `deletemessages <on/off>`**
+**Examples: `deletemessages on`, `deletemessages off`**
 This will turn command trigger deletion on or off. Accepted values to enable command trigger deletion are `enable`, `on`, `true`, `yes`, `y`, `+` and `1`. Accepted values to disable command trigger deletion are `disable`, `off`, `false`, `no`, `n`, `-` and `0`.
 
 ---
 <br> <br>
 
-### Extend Functionality with Modules  
+### Configuring Slash Commands
+The bot base supports slash commands alongside the traditional prefix commands. Two settings control this behaviour. Both of these are owner-only and are always available as prefix commands regardless of the current mode.
+
+**Command: `botconfig ephemeral <on/off>`**
+**Examples: `botconfig ephemeral on`, `botconfig ephemeral off`**
+This sets whether slash command responses are ephemeral — meaning only visible to the user who ran the command. When enabled (the default), slash command responses are only shown to the invoking user. When disabled, responses are visible to everyone in the channel. Module authors can use `bot.send_response()` to automatically respect this setting. Accepted values to enable are `enable`, `on`, `true`, `yes`, `y`, `+` and `1`. To disable, use `disable`, `off`, `false`, `no`, `n`, `-` and `0`.
+
+**Command: `botconfig core-commands <slash/prefix/both>`**
+**Examples: `botconfig core-commands slash`, `botconfig core-commands both`, `botconfig core-commands prefix`**
+This sets whether the core commands (module, default, command, about, usage, etc.) are registered as slash commands, prefix commands, or both. Defaults to `slash`. The `help` command is always available as both slash and prefix regardless of this setting. The `botconfig` group is always prefix-only and is never available as a slash command. When the mode changes the slash command tree is re-synced automatically, which may take a moment.
+
+---
+<br> <br>
+
+### Extend Functionality with Modules
 One of the main features the bot base has is easy extendability. New features and commands can be added, changed or removed at any time while disrupting other functionality as little as possible. Administrators can load, unload and reload so called *modules*, which are essentially additional python files including commands, or other functionality. By doing so one doesn't need to restart the bot if one wants to add, remove or change a module. Additionally, all other modules bar the one being loaded, unloaded or reloaded will be unaffected. This way the bot can continue to function while more functions and commands are created, tested or removed. See the [wiki entry about modules](https://github.com/Travus/Travus_Bot_Base/wiki/Module_Creation) for information on making modules. All commands in this category are administrator-only.
 
-**Command: `module list`**  
-**Examples: `module list`**  
-This command will show you a list of all currently loaded modules. As well as a list of all available modules the bot can find that are not already loaded.
+**Command: `/module list`**
+**Prefix command: `module list`**
+**Examples: `/module list`**
+Shows a list of all currently loaded modules, as well as a list of all available modules the bot can find that are not already loaded.
 
-**Command: `module load <MODULE NAME>`**  
-**Examples: `module load dev`**  
-This command will load a module. If the module is not found or an error is encountered while loading the module, the loading is canceled safely and the user informed.
+**Command: `/module load <module>`**
+**Prefix command: `module load <MODULE NAME>`**
+**Examples: `/module load dev`**
+Loads a module. If the module is not found or an error is encountered while loading, the loading is canceled safely and the user informed. The slash version offers autocomplete for available modules.
 
-**Command: `module unload <MODULE NAME>`**  
-**Examples: `module unload dev`**  
-This command will unload a module. Doing so will cause all functionality contained in or reliant on the module in question to stop functioning.
+**Command: `/module unload <module>`**
+**Prefix command: `module unload <MODULE NAME>`**
+**Examples: `/module unload dev`**
+Unloads a module. Doing so will cause all functionality contained in or reliant on the module in question to stop functioning. The slash version offers autocomplete for loaded modules.
 
-**Command: `module reload <MODULE NAME>`**  
-**Examples: `module reload dev`**  
-This command will unload, and then load a module. Any errors that are encountered during this will cause the reloading process to cancel safely and the user to be informed.
+**Command: `/module reload <module>`**
+**Prefix command: `module reload <MODULE NAME>`**
+**Examples: `/module reload dev`**
+Unloads and then loads a module. Any errors that are encountered during this will cause the reloading process to cancel safely and the user to be informed. The slash version offers autocomplete for loaded modules.
 
-**Command: `module error`**  
-**Examples: `module error`**  
-This command will show the last error that was encountered during the loading or reloading of a module. This can be used for debugging purposes by module maintainers.
+**Command: `/module lasterror`**
+**Prefix command: `module lasterror`**
+**Examples: `/module lasterror`**
+Shows the last error that was encountered during the loading or reloading of a module. This can be used for debugging purposes by module maintainers.
 
 ---
 <br> <br>
 
-### Set Default Modules  
+### Set Default Modules
 Logically following after adding, removing and changing functionality with modules is having said modules start automatically with the bot in case it ever does need to be restarted. This is exactly what default modules are, modules that start alongside the bot. When loading a module fails upon startup then the loading process of that module is canceled safely, logged to the console and the error is available with the module error command.
 
-**Command: `default list`**  
-**Examples: `default list`**  
-This command lets the bot owner see a list of all current default modules. A list of all modules can be found with the `module list` command.
+**Command: `/default list`**
+**Prefix command: `default list`**
+**Examples: `/default list`**
+Shows a list of all current default modules. A list of all modules can be found with the `/module list` command.
 
-**Command: `default add MODULE_NAME`**  
-**Examples: `default add dev`**  
-This command allows the bot owner to add a default module. It will not immediately load the module if it is not already loaded, but the module will automatically load upon startup going forward.
+**Command: `/default add <module>`**
+**Prefix command: `default add <MODULE NAME>`**
+**Examples: `/default add dev`**
+Adds a default module. It will not immediately load the module if it is not already loaded, but the module will automatically load upon startup going forward. The slash version offers autocomplete for available modules.
 
-**Command: `default remove MODULE_NAME`**  
-**Examples: `default remove dev`**  
-This command allows the bot owner to remove a default module. It will not immediately unload the module if it is already loaded, but will stop to automatically load upon startup going forward.
-
----
-<br> <br>
-
-### Disable & Hide Commands  
-The bot base also gives some more granular control over individual commands different modules have. In order to to do this, individual command can be disabled or hidden. *These settings are saved by cog class and command name.*
-
-**Command: `command disable <COMMAND NAME>`**  
-**Examples: `command disable eval`, `command disable sudo`**  
-This command allows a server administrator to turn a command off. Disabled commands can not be used and are removed from the list of commands the help command gives. You also cannot see the help entry of disabled commands with `help <COMMAND NAME>`. Commands in the *Core* category (such as all the commands that come with the bot base, bar the included *dev module*) cannot be disabled.
-
-**Command: `command enable <COMMAND NAME>`**  
-**Examples: `command enable eval`, `command enable sudo`**  
-This command allows a server administrator to turn a command on after it has been turned off. If a command is additionally hidden, as well as disabled, then enabling it will not reverse the effect of hiding it.
-
-**Command: `command hide <COMMAND NAME>`**  
-**Examples: `command hide shutdown`, `command hide prefix`**  
-This command allows a server administrator to hide a command from the list of commands the help command gives. The command can still be used even though it is hidden, and the help entry can still be accessed with `help <COMMAND NAME>` if you know the command name.
-
-**Command: `command show <COMMAND NAME>`**  
-**Examples: `command show shutdown`, `command show prefix`**  
-This command allows a server administrator to un-hide a command from the help command after it has been hidden. If a command is disabled in addition to being hidden, un-hiding the command will not reverse the effect of it begin disabled.
+**Command: `/default remove <module>`**
+**Prefix command: `default remove <MODULE NAME>`**
+**Examples: `/default remove dev`**
+Removes a default module. It will not immediately unload the module if it is already loaded, but will stop automatically loading upon startup going forward. The slash version offers autocomplete for current default modules.
 
 ---
 <br> <br>
 
-### View Module & Bot Information  
+### Disable & Hide Commands
+The bot base also gives some more granular control over individual prefix commands different modules have. In order to do this, individual prefix commands can be disabled or hidden. *These settings are saved by cog class and command name.* Slash command visibility is managed through Discord's built-in integrations panel in server settings, not through these commands.
+
+**Command: `/command disable <command_name>`**
+**Prefix command: `command disable <COMMAND NAME>`**
+**Examples: `/command disable eval`, `/command disable sudo`**
+This command allows a server administrator to turn a command off. Disabled commands can not be used and are removed from the list of commands the help command gives. You also cannot see the help entry of disabled commands with `help <COMMAND NAME>`. Commands in the *Core* category (such as all the commands that come with the bot base, bar the included *dev module*) cannot be disabled. The slash version offers autocomplete showing enabled non-core commands.
+
+**Command: `/command enable <command_name>`**
+**Prefix command: `command enable <COMMAND NAME>`**
+**Examples: `/command enable eval`, `/command enable sudo`**
+This command allows a server administrator to turn a command on after it has been turned off. If a command is additionally hidden, as well as disabled, then enabling it will not reverse the effect of hiding it. The slash version offers autocomplete showing disabled commands.
+
+**Command: `/command hide <command_name>`**
+**Prefix command: `command hide <COMMAND NAME>`**
+**Examples: `/command hide shutdown`, `/command hide prefix`**
+This command allows a server administrator to hide a command from the list of commands the help command gives. The command can still be used even though it is hidden, and the help entry can still be accessed with `help <COMMAND NAME>` if you know the command name. The slash version offers autocomplete showing non-hidden commands.
+
+**Command: `/command show <command_name>`**
+**Prefix command: `command show <COMMAND NAME>`**
+**Examples: `/command show shutdown`, `/command show prefix`**
+This command allows a server administrator to un-hide a command from the help command after it has been hidden. If a command is disabled in addition to being hidden, un-hiding the command will not reverse the effect of it being disabled. The slash version offers autocomplete showing hidden commands.
+
+---
+<br> <br>
+
+### Configuration Options
+The bot base includes a configuration system that modules and commands can use to store and retrieve settings. Configuration options are simple key-value pairs stored as strings. Converting them to the proper type is up to the module or command that uses them. All commands in this category are administrator-only.
+
+**Command: `/config get (option)`**
+**Prefix command: `config get (CONFIG_OPTION)`**
+**Examples: `/config get`, `/config get alert_channel`**
+Shows the value of a configuration option. If no option is given, shows all configuration options and their values. The slash version offers autocomplete for existing option names.
+
+**Command: `/config set <option> <value>`**
+**Prefix command: `config set <CONFIG_OPTION> <VALUE>`**
+**Examples: `/config set alert_channel 353246496952418305`**
+Sets a configuration option. If the option already exists it is overwritten, otherwise it is created. The keyword `all` cannot be used as an option name. The slash version offers autocomplete for existing option names.
+
+**Command: `/config unset <option>`**
+**Prefix command: `config unset <CONFIG_OPTION>`**
+**Examples: `/config unset alert_channel`**
+Removes a configuration option. Removing options that are required by commands or modules will stop those from working. The slash version offers autocomplete for existing option names.
+
+---
+<br> <br>
+
+### View Module & Bot Information
 Every bot should have some way of displaying information about itself. In fact it's a so universal feature that this is a requirement in some servers for the bot to even be considered. Additionally, since this bot base is meant to be extended with modules there is some need to supply information about modules, as well as give credit to the module authors. This is what the about command does.
 
-**Command: `about (BOT NAME)`**  
-**Examples: `about`, `about My Discord Bot`**  
-Using this command on it's own or with the bot's name will display information about the bot itself. This uses information supplied when the bot was set up, the bot's profile image, and credits for the bot base. This command can be used by everyone.
-
-**Command: `about <MODULE NAME>`**  
-**Examples: `about dev`**  
-Using the command with a valid module name will show information about the module based on information given by the module creator. They can include a description, an image, a credits section and a additional credits section.
+**Command: `/about (module_name)`**
+**Prefix command: `about (MODULE NAME)`**
+**Examples: `/about`, `/about dev`**
+Shows information about the bot or a module, including a description, authors, and other credits. Module authors can also supply a small image. If no module name is given, shows information about the bot itself. The slash version offers autocomplete for loaded module names.
 
 ---
 <br> <br>
@@ -171,37 +217,59 @@ This command lets the bot owner shut the bot off. If the command is used without
 <br> <br> <br>
 
 ## Dev Module Commands
-The bot base comes with the *dev* module included. The dev module has 5 commands intended for simpler development and testing of commands. The dev module can be loaded with the `module load dev` command and is not required for the bot to function.
+The bot base comes with the *dev* module included. The dev module has commands intended for simpler development and testing of commands. The dev module can be loaded with the `module load dev` command and is not required for the bot to function.
 
+Several dev module commands are also available as slash commands (`/ping`, `/lasterror`, `/roleids`, `/channelids`). These follow the [core commands mode](Commands#configuring-slash-commands) setting and can be toggled on or off along with the other core slash commands.
 
 <br><br>
 
-### Getting IDs  
-In order to make commands, sometimes it helps to have a overview over IDs that represent channels and roles in a server. These can then be used to refer to the role or channel they represent.
+### Checking Bot Responsiveness
 
-**Command: `channelids <CHANNEL/all> (OUTPUT CHANNEL/dm)`**  
-**Examples: `channelids welcome bot_room`, `channelids all dm`, `channelids announcements`**  
-This command lets users who can manage channels lists channel names and their corresponding IDs. This command takes two arguments. The first argument is the channel you want the ID of, alternatively the keyword `all` can be used in order to get a list of all channels and their IDs. The second argument is the channel the IDs should be posted in. This can be any text channel both the user and the bot can write in, this can even be in another server. If the keyword `dm` is used instead the bot will post the IDs in the user's direct messages. If the second argument is omitted, the IDs will be posted in the current channel.
-
-**Command: `roleids <ROLE/all> (OUTPUT CHANNEL/dm)`**  
-**Examples: `roleids admin bot_room`, `roleids all dm`, `roleids muted`**  
-This command lets users who can manage roles lists role names and their corresponding IDs. This command takes two arguments. The first argument is the role you want the ID of, alternatively the keyword `all` can be used in order to get a list of all roles and their IDs. The second argument is the channel the IDs should be posted in. This can be any text channel both the user and the bot can write in, this can even be in another server. If the keyword `dm` is used instead the bot will post the IDs in the user's direct messages. If the second argument is omitted, the IDs will be posted in the current channel.
+**Command: `/ping`**
+**Prefix command: `ping`**
+**Examples: `/ping`**
+Shows the bot's current latency to Discord's servers. Useful for checking if the bot is responsive and measuring connection quality. Behavior is identical between slash and prefix.
 
 ---
 <br> <br>
 
-### Advanced Development Commands  
+### Getting IDs
+In order to make commands, sometimes it helps to have an overview over IDs that represent channels and roles in a server. These can then be used to refer to the role or channel they represent.
+
+**Command: `/channelids (channel) (output_channel)`**
+**Prefix command: `channelids <CHANNEL/all> (OUTPUT CHANNEL/dm)`**
+**Examples: `/channelids`, `/channelids #welcome`, `/channelids #welcome #bot-room`**
+Shows channel IDs for all channels in the server, or a specific channel if one is provided. Optionally specify an output channel to send the results there; otherwise responds in-place.
+
+**Prefix differences:** Uses the keyword `all` instead of omitting the argument. The output destination also accepts `dm` to send to your direct messages, and supports channels from other servers.
+
+**Command: `/roleids (role) (output_channel)`**
+**Prefix command: `roleids <ROLE/all> (OUTPUT CHANNEL/dm)`**
+**Examples: `/roleids`, `/roleids @Moderator`, `/roleids @Moderator #bot-room`**
+Shows role IDs for all roles in the server, or a specific role if one is provided. Optionally specify an output channel to send the results there; otherwise responds in-place.
+
+**Prefix differences:** Uses the keyword `all` instead of omitting the argument. The output destination also accepts `dm` to send to your direct messages, and supports channels from other servers.
+
+---
+<br> <br>
+
+### Advanced Development Commands
 Sometimes it can be helpful to run the command as some other user. This is typically used to check that commands function properly with different permissions during development of modules, or to help another user who struggles with the bot by running commands for them. When running a command as someone else it's their permissions that are used as if they ran the command themselves.
 
-**Command: `sudo <USER> (CHANNEL) <COMMAND>`**  
-**Examples: `sudo Travus#8888 general help`, `sudo Travus#1000 about dev`**  
+**Command: `sudo <USER> (CHANNEL) <COMMAND>`**
+**Examples: `sudo travus general help`, `sudo test_travus about dev`**
 This command can be used by the bot owner to run a command on behalf of someone else, and can even simulate the command being ran in a different text channel, even across servers. For more information on how to run this command, refer to the `usage dev` command with the dev module loaded.
 
-**Command: `eval <CODE>`**  
-**Examples: `eval return 3 + 5`, `eval return bot.user.name`**  
-This command can be used by the bot owner to execute code. This can be used for bug fixing, and testing. For more information on how to run this command, refer to the `usage dev` command with the dev module loaded.  
+**Command: `eval <CODE>`**
+**Examples: `eval return 3 + 5`, `eval return bot.user.name`**
+This command can be used by the bot owner to execute code. This can be used for bug fixing, and testing. For more information on how to run this command, refer to the `usage dev` command with the dev module loaded.
 > **_NOTE:_** *Use this with caution, arbitrary code execution can destroy your bot and even the machine the bot is hosted on. This command is only available to the bot owner, and this should never be changed.*
 
-**Command: `lasterror`**  
-**Examples: `lasterror`**  
-This command lets administrators see what the last error the bot encountered is. This will mirror the last error message the bot printed to the console. This will include the time the error occurred, what user caused it, and what the error was if applicable.
+**Command: `/lasterror`**
+**Prefix command: `lasterror`**
+**Examples: `/lasterror`**
+Shows the last error the bot encountered, mirroring what was printed to the console. Includes the time it occurred, the user that caused it, and the error itself. Behavior is identical between slash and prefix.
+
+**Command: `sync (guild)`**
+**Examples: `sync`, `sync guild`**
+This command manually syncs the slash command tree with Discord. Without arguments it syncs globally. Pass `guild` to sync only to the current server. This is a recovery tool for when the automatic sync (which runs on startup and after module/config changes) fails. Owner-only.

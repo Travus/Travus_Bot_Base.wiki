@@ -90,7 +90,7 @@ Additionally we have added [add_command_help](Documentation#add_command_helpcomm
 
 The [add_command_help](Documentation#add_command_helpcommand-category-restrictions-examples) function takes 4 arguments. The first is a reference to the command the help entry is for. Make sure to pass a reference, not call the function. The second argument is the category in the help command the command should appear in. The next is a dictionary that defines restrictions the command has. For the `say` command we define that there is a permission restriction for "Administrator" to indicate that the administrator permission is required. For more information on restrictions, see the [documentation](Documentation#add_command_helpcommand-category-restrictions-examples).
 
-Lastly the last argument is a list of strings that complete the command. In this case `ping` takes no arguments, so a empty string is enough. For the `greet` command, a user is required as an argument for the command to work, as an example we pass "Travus#8888", since `greet Travus#8888` would be a valid command. Lastly for the `say` command, we pass along 2 examples, one that just says "Hey!" and one that says "Hello!" and also defines a channel since that is an optional argument.
+Lastly the last argument is a list of strings that complete the command. In this case `ping` takes no arguments, so a empty string is enough. For the `greet` command, a user is required as an argument for the command to work, as an example we pass "travus", since `greet travus` would be a valid command. Lastly for the `say` command, we pass along 2 examples, one that just says "Hey!" and one that says "Hello!" and also defines a channel since that is an optional argument.
 
 The [remove_command_help](Documentation#remove_command_helpcommand) can take either the name of a command, a reference to a command similar to [add_command_help](Documentation#add_command_helpcommand-category-restrictions-examples), a list thereof, or a reference to a [cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Cog). In this case, since we are using [cogs](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Cog) we can use the latter, and it will remove the help entries for all commands in the cog.
 ```python
@@ -101,7 +101,7 @@ from travus_bot_base import GlobalTextChannel
 def setup(bot):
     bot.add_cog(SampleCog(bot))
     bot.add_command_help(SampleCog.ping, "My Commands", None, [""])
-    bot.add_command_help(SampleCog.greet, "My Commands", None, ["Travus#8888"])
+    bot.add_command_help(SampleCog.greet, "My Commands", None, ["travus"])
     bot.add_command_help(SampleCog.say, "My Commands", {"perms": ["Administrator"]},
                          ["Hey!", "Hello! general_chat"])
 
@@ -134,6 +134,39 @@ class SampleCog(commands.Cog):
 
 <br>
 
+### Slash Commands
+Slash commands work the same way as prefix commands from a module perspective — add them to the cog, give them doc-strings, and register them with `add_command_help`. The `add_command_help` function accepts both `discord.app_commands.Command` and `discord.app_commands.Group` objects alongside prefix commands. Slash commands do not use `usage` strings; instead, their argument descriptions are defined directly on the parameters using `discord.app_commands.describe`. Slash commands also do not appear in the prefix help command list, but they do appear when the user requests help for them by name.
+
+```python
+from discord import app_commands, Interaction
+from discord.ext import commands
+
+def setup(bot):
+    bot.add_cog(SampleCog(bot))
+    bot.add_command_help(SampleCog.ping, "My Commands", None, [""])       # prefix
+    bot.add_command_help(SampleCog.slash_ping, "My Commands", None, [""]) # slash
+
+def teardown(bot):
+    bot.remove_cog("SampleCog")
+    bot.remove_command_help(SampleCog)  # removes both prefix and slash entries
+
+class SampleCog(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @commands.command(name="ping")
+    async def ping(self, ctx):
+        """This command simply returns your message with 'Pong!'"""
+        await ctx.send("Pong!")
+
+    @app_commands.command(name="ping", description="Returns 'Pong!'")
+    async def slash_ping(self, interaction: Interaction):
+        """This command simply returns your message with 'Pong!'"""
+        await interaction.response.send_message("Pong!")
+```
+
+<br>
+
 ### Step 3: Add Module About & Usage Information
 In the following code block we have added a [add_module](Documentation#add_modulename-author-usage-description-additional_credits-image_link) and [remove_module](Documentation#remove_modulename) function call to the `setup` and `teardown` functions. We have also created a new function we called `usage` inside our [cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Cog), although if it is inside a [cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Cog) or not is not important. The name is also not important for this function, all that is important is that it takes no arguments, and returns either a string or a [discord.Embed](https://discordpy.readthedocs.io/en/latest/api.html?#discord.Embed). This function is used by the [add_module](Documentation#add_modulename-author-usage-description-additional_credits-image_link) function.
 
@@ -150,10 +183,10 @@ from travus_bot_base import GlobalTextChannel
 def setup(bot):
     bot.add_cog(SampleCog(bot))
     bot.add_command_help(SampleCog.ping, "My Commands", None, [""])
-    bot.add_command_help(SampleCog.greet, "My Commands", None, ["Travus#8888"])
+    bot.add_command_help(SampleCog.greet, "My Commands", None, ["travus"])
     bot.add_command_help(SampleCog.say, "My Commands", {"perms": ["Administrator"]},
                          ["Hey!", "Hello! general_chat"])
-    bot.add_module("Sample Module", "All code:\n\tTravus#8888", SampleCog.usage,
+    bot.add_module("Sample Module", "All code:\n\ttravus", SampleCog.usage,
                    "This module has some sample commands.")
 
 def teardown(bot):
