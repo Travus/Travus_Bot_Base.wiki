@@ -20,14 +20,19 @@ This page serves as documentation for all classes and functions exposed for usag
     * [update_command_states](#await-update_command_states)
     * [add_command_help](#add_command_helpcommand-category-restrictions-examples)
     * [remove_command_help](#remove_command_helpcommand)
+    * [check_dependencies](#check_dependenciesdependencies)
 * [TravusBotBase._HelpInfo](#class-travusbotbase_helpinfo)
     * [make_help_embed](#make_help_embedctx)
 * [TravusBotBase._ModuleInfo](#class-travusbotbase_moduleinfo)  
     * [make_about_embed](#make_about_embedctx)
+* [Exceptions](#exceptions)
+    * [ConfigError](#class-configerror)
+    * [DependencyError](#class-dependencyerror)
 
 <br>
 
 * [Standalone Functions](#standalone-functions)
+    * [required_config](#required_configrequirements)
     * [parse_time](#parse_timeduration-minimum-maximum-error_on_exceeded)
     * [send_in_global_channel](#await-send_in_global_channelctx-channel-msg-other_dms)
     * [send_long_text](#await-send_long_textctx-text)
@@ -162,6 +167,12 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
 
 <br>
 
+* ##### config
+  Dictionary of free-form configuration options, set and inspected by the bot owner via the [config command](Commands#config-commands). Module authors can read keys directly (e.g. `bot.config["alert_channel"]`) and can gate commands on required keys with the [required_config](#required_configrequirements) decorator.
+  **Type:** dict\[[str](https://docs.python.org/3/library/stdtypes.html#str), [str](https://docs.python.org/3/library/stdtypes.html#str)]
+
+<br>
+
 * ##### send_long_text
   The handler used to send text that may exceed Discord's message limit. Defaults to [send_long_text](#await-send_long_textctx-text), which sends short text as a code block and uploads long text as a `.txt` file. Can be reassigned to a custom async function to change the behavior (e.g. uploading to a paste service). See the [Customization](Customization#replacing-the-long-output-handler) page for details.
   **Type:** Callable\[\[[Context](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Context), [str](https://docs.python.org/3/library/stdtypes.html#str)], Coroutine\[Any, Any, None]]
@@ -270,6 +281,19 @@ This class subclasses [discord.ext.commands.Bot](https://discordpy.readthedocs.i
   **Parameters**
   * **command**([discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command) | [discord.app_commands.Command](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Command) | [discord.app_commands.Group](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Group) | type\[[discord.ext.commands.Cog](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?highlight=cog#discord.ext.commands.Cog)] | [str](https://docs.python.org/3/library/stdtypes.html#str) | list\[[discord.ext.commands.Command](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.Command) | [discord.app_commands.Command](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Command) | [discord.app_commands.Group](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.Group) | [str](https://docs.python.org/3/library/stdtypes.html#str)]) - A prefix or slash command, command name, list thereof, or a cog class (removes all prefix and slash commands in the cog).
 
+<br>
+
+* #### check_dependencies(dependencies)
+  Verifies that every named module is currently loaded. If any are not, raises a [DependencyError](#class-dependencyerror) carrying the missing names. Intended to be called from a module's `setup` function to declare that another module must be loaded first. See the [Module Creation](Module-Creation#declaring-module-dependencies) page for usage details.
+
+  Dependencies are matched by file name without the `.py` extension. For `modules/mymod.py` you pass `"mymod"`.
+
+  **Parameters**
+  * **dependencies**(list\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - The module names this module depends on.
+
+  **Raises**
+  * [DependencyError](#class-dependencyerror) - If one or more named modules are not currently loaded.
+
 <br> <br>
 
 ---
@@ -313,8 +337,39 @@ This class is used to store information for a module's about entry, and is respo
 <br> <br>
 
 ---
+### Exceptions
+Custom exception classes raised by the bot framework. Both inherit from [discord.ext.commands.CommandError](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.CommandError), so prefix-command error handlers will receive them; `ConfigError` additionally inherits from [discord.app_commands.CheckFailure](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.CheckFailure) so slash-command error handlers will too.
+
+<br>
+
+* #### *class* ConfigError
+  Raised when a command gated by [required_config](#required_configrequirements) is invoked while one or more required configuration keys are missing. The user is notified automatically before this is raised, so module authors generally do not need to catch this themselves. Inherits from both [discord.ext.commands.CommandError](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.CommandError) and [discord.app_commands.CheckFailure](https://discordpy.readthedocs.io/en/latest/interactions/api.html?#discord.app_commands.CheckFailure).
+
+<br>
+
+* #### *class* DependencyError
+  Raised by [check_dependencies](#check_dependenciesdependencies) when one or more required modules are not currently loaded. Carries the list of missing module names so callers can react appropriately. The default-module loader at startup catches this and attempts to recursively load any missing dependencies (provided they are themselves default modules) before retrying. Inherits from [discord.ext.commands.CommandError](https://discordpy.readthedocs.io/en/latest/ext/commands/api.html?#discord.ext.commands.CommandError).
+
+  **Attributes**
+  * **missing_dependencies**(list\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - The names of the modules that were missing.
+
+<br> <br>
+
+---
 ### Standalone Functions
 These functions are not part of any class. They are meant to make certain actions easier for module developers as they can handle some usual things for you.
+
+<br>
+
+* #### required_config(requirements)
+  Decorator factory that gates a command on one or more keys being present in [bot.config](#config). When the command is invoked and any of the listed keys are missing, the user is notified of the missing keys and a [ConfigError](#class-configerror) is raised, which prevents the command body from running. Works on prefix commands, slash commands, and hybrid commands. See the [Module Creation](Module-Creation#restricting-commands-by-configuration) page for usage details.
+
+  **Parameters**
+  * **requirements**([Iterable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)\[[str](https://docs.python.org/3/library/stdtypes.html#str)]) - The configuration keys that must be present in [bot.config](#config) for the command to run.
+
+  **Returns**
+  A decorator that registers the check on the wrapped command.
+
 
 <br>
 

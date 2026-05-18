@@ -224,3 +224,45 @@ class SampleCog(commands.Cog):
 <br>
 
 The code above would now be loadable as a module and support the [help command](Commands#help-commands), the [about command](Commands#view-module--bot-information), the [usage command](Commands#help-commands) and if a command is used with missing arguments, or the arguments cannot be understood, it will post the expected syntax or the command.
+
+<br>
+
+### Declaring Module Dependencies
+If your module relies on another module being loaded first, for example because it uses commands, helpers, or state the other module registers on the bot, you can declare this in `setup` by calling [check_dependencies](Documentation#check_dependenciesdependencies). The function raises a [DependencyError](Documentation#class-dependencyerror) listing any modules that are not currently loaded, which prevents your module from loading until they are.
+
+```python
+import travus_bot_base as tbb
+
+async def setup(bot: tbb.TravusBotBase):
+    bot.check_dependencies(["othermod"])
+    await bot.add_cog(MyCog(bot))
+    bot.add_module("My Module", "All code:\n\ttravus", MyCog.usage,
+                   "This module depends on othermod.")
+```
+
+When loading default modules at startup, the bot will automatically attempt to load any missing dependencies first (provided they are themselves in the default modules list) and then retry loading your module. The recovery chains across dependencies, so a default module that depends on another default module, which itself depends on a third, will all load in the correct order regardless of how they are stored.
+
+For modules loaded manually via the [module load command](Commands#load-and-unload-modules), the bot will report the missing dependencies to the user, who must then load them by hand.
+
+Dependencies are matched by file name without the `.py` extension — for `modules/mymod.py` you pass `"mymod"`.
+
+<br>
+
+### Restricting Commands by Configuration
+If a command needs configuration values that the bot owner sets via the [config command](Commands#config-commands), you can gate the command with [required_config](Documentation#required_configrequirements). The decorator stops the command from running unless every named configuration key is present, sends the invoker a message listing the missing keys, and works on prefix commands, slash commands, and hybrid commands alike.
+
+```python
+import travus_bot_base as tbb
+from discord import Interaction, app_commands
+from discord.ext import commands
+
+class WelcomeCog(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @app_commands.command(name="alert", description="Send a manual alert.")
+    @tbb.required_config(["alert_channel"])
+    async def alert(self, interaction: Interaction, alert: str):
+        channel = interaction.guild.get_channel(int(self.bot.config["alert_channel"]))
+        await channel.send(alert)
+```
